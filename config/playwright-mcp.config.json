@@ -1,0 +1,23 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "isolated": true
+  },
+  "snapshot": {
+    "mode": "full"
+  },
+  "imageResponses": "omit",
+  "outputDir": "runs/mcp-output",
+  "outputMode": "file",
+  "console": {
+    "level": "warning"
+  },
+  "network": {
+    "allowedOrigins": [
+      "https://training-lms-fe.nawahtech.com",
+      "http://127.0.0.1:5173",
+      "http://localhost:5173"
+    ]
+  },
+  "codegen": "none"
+}

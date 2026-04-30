@@ -1,0 +1,61 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: QA
+      - generic [ref=e7]:
+        - strong [ref=e8]: QA AI
+        - generic [ref=e9]: Automation Platform
+    - navigation "Main" [ref=e10]:
+      - button "Dashboard" [ref=e11] [cursor=pointer]:
+        - img [ref=e12]
+        - generic [ref=e15]: Dashboard
+      - button "Models" [ref=e16] [cursor=pointer]:
+        - img [ref=e17]
+        - generic [ref=e18]: Models
+      - button "MCP" [ref=e19] [cursor=pointer]:
+        - img [ref=e20]
+        - generic [ref=e23]: MCP
+      - button "Artifacts" [ref=e24] [cursor=pointer]:
+        - img [ref=e25]
+        - generic [ref=e30]: Artifacts
+      - button "Generation" [ref=e31] [cursor=pointer]:
+        - img [ref=e32]
+        - generic [ref=e42]: Generation
+      - button "Runs" [ref=e43] [cursor=pointer]:
+        - img [ref=e44]
+        - generic [ref=e46]: Runs
+      - button "Settings" [ref=e47] [cursor=pointer]:
+        - img [ref=e48]
+        - generic [ref=e51]: Settings
+  - main [ref=e52]:
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - heading "Stage Dashboard" [level=1] [ref=e55]
+        - paragraph [ref=e56]: Local scaffold · fake workers · artifact-backed runs
+      - generic [ref=e57]:
+        - generic "Backend API" [ref=e58]:
+          - img [ref=e59]
+          - generic [ref=e71]: Backend API
+        - button "Refresh" [ref=e72] [cursor=pointer]:
+          - img [ref=e73]
+          - generic [ref=e78]: Refresh
+    - region "Run summary" [ref=e79]:
+      - generic [ref=e80]:
+        - generic [ref=e81]: "0"
+        - paragraph [ref=e82]: Registered stages
+      - generic [ref=e83]:
+        - generic [ref=e84]: "0"
+        - paragraph [ref=e85]: Completed
+      - generic [ref=e86]:
+        - generic [ref=e87]: "0"
+        - paragraph [ref=e88]: Ready
+      - generic [ref=e89]:
+        - generic [ref=e90]: "0"
+        - paragraph [ref=e91]: Blocked
+    - generic [ref=e92]:
+      - region "Stages"
+      - generic [ref=e93]:
+        - generic [ref=e94]: Select a stage
+        - generic [ref=e95]:
+          - heading "Run Timeline" [level=2] [ref=e97]
+          - paragraph [ref=e98]: No run events yet.

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0.0",
+  "activeClientId": "playwright",
+  "clients": [
+    {
+      "id": "playwright",
+      "displayName": "Playwright MCP",
+      "transport": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@0.0.72",
+        "--headless",
+        "--config",
+        "config/playwright-mcp.config.json"
+      ],
+      "cwd": ".",
+      "timeoutMs": 45000,
+      "enabled": true
+    }
+  ]
+}

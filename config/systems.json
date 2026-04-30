@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "activeSystemId": "asas-lms-staging",
+  "systems": [
+    {
+      "id": "asas-lms-staging",
+      "name": "ASAS LMS",
+      "environment": "Staging",
+      "baseUrl": "https://training-lms-fe.nawahtech.com/",
+      "generatedTestsPath": "generated-tests/asas-lms",
+      "runsPath": "runs/asas-lms",
+      "roles": [
+        {
+          "roleId": "admin",
+          "displayName": "Admin",
+          "homePath": "/",
+          "usernameEnv": "ASAS_LMS_ADMIN_USERNAME",
+          "passwordEnv": "ASAS_LMS_ADMIN_PASSWORD",
+          "storageStatePath": "generated-tests/asas-lms/playwright/.auth/admin.json",
+          "enabled": true
+        }
+      ],
+      "discoveryPolicy": {
+        "schemaVersion": "1.0.0",
+        "safeMode": true,
+        "maxDepth": 6,
+        "maxActionsPerPage": 40,
+        "maxVisitsPerState": 2,
+        "seedPaths": [
+          "/"
+        ],
+        "allowedActionTypes": [
+          "navigate",
+          "click_non_destructive",
+          "open_menu",
+          "open_tab",
+          "search",
+          "filter",
+          "sort",
+          "open_details",
+          "pagination",
+          "non_destructive_form"
+        ],
+        "blockedTextPatterns": [
+          "remove",
+          "logout",
+          "publish",
+          "approve",
+          "disable",
+          "revoke",
+          "permanent",
+          "final"
+        ],
+        "conditionalRules": [
+          {
+            "actionTextPattern": "delete",
+            "allowWhenTextPattern": "inactive",
+            "description": "Delete actions are allowed only when the target item is clearly inactive."
+          }
+        ]
+      }
+    }
+  ]
+}

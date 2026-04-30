@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "activeProfiles": {
+    "discovery_reasoning": {
+      "provider": "gemini",
+      "model": "gemini-2.5-flash",
+      "temperature": 0.2,
+      "maxTokens": 16000,
+      "supportsJson": true,
+      "supportsTools": true,
+      "supportsVision": true,
+      "active": true
+    },
+    "fallback_local_fake": {
+      "provider": "fake",
+      "model": "fake-discovery-reasoning",
+      "temperature": 0.2,
+      "maxTokens": 4000,
+      "supportsJson": true,
+      "supportsTools": false,
+      "supportsVision": false,
+      "active": true
+    }
+  }
+}
