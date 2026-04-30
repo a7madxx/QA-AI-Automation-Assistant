@@ -1,5 +1,5 @@
 [project]
-name = "qa-ai-platform-backend"
+name = "qa-ai-automation-assistant-backend"
 version = "0.1.0"
 description = "Backend orchestration API for the QA AI Automation Platform."
 requires-python = ">=3.11"

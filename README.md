@@ -1,4 +1,4 @@
-# QA AI Automation Platform
+# QA AI Automation Assistant
 
 This repository is being built from the blueprint Markdown files in the root.
 
