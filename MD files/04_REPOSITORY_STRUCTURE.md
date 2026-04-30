@@ -5,7 +5,7 @@ This file defines the recommended repository layout.
 ## Top-level structure
 
 ```txt
-qa-ai-platform/
+qa-ai-automation-assistant/
   backend/
   frontend/
   generated-tests/
