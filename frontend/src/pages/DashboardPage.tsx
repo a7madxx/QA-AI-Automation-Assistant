@@ -1,86 +1,43 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
-import { fetchMCPStatus } from "../api/mcpApi";
-import { fetchModelConfig } from "../api/modelsApi";
-import { fetchRunLogs, fetchRuns } from "../api/runsApi";
-import { fetchStages, runStage } from "../api/stagesApi";
-import { fetchActiveSystem } from "../api/systemsApi";
 import { ErrorPanel } from "../components/common/ErrorPanel";
+import { DiscoveryProgressPanel } from "../components/discovery/DiscoveryProgressPanel";
 import { TopBar } from "../components/layout/TopBar";
 import { LogViewer } from "../components/logs/LogViewer";
 import { StageCard } from "../components/stages/StageCard";
 import { StageDetailPanel } from "../components/stages/StageDetailPanel";
 import { SystemOverview } from "../components/system/SystemOverview";
-import type { MCPStatusResponse } from "../types/mcp";
-import type { ModelConfig } from "../types/model";
-import type { RunEvent, RunSummary } from "../types/run";
-import type { StageDefinition } from "../types/stage";
-import type { TargetSystemView } from "../types/system";
+import { usePlatformStore } from "../state/platformStore";
 
 export function DashboardPage() {
-  const [stages, setStages] = useState<StageDefinition[]>([]);
-  const [runs, setRuns] = useState<RunSummary[]>([]);
-  const [events, setEvents] = useState<RunEvent[]>([]);
-  const [selectedStageId, setSelectedStageId] = useState<string | undefined>();
-  const [runningStageId, setRunningStageId] = useState<string | undefined>();
-  const [error, setError] = useState<string | undefined>();
-  const [activeSystem, setActiveSystem] = useState<TargetSystemView | undefined>();
-  const [modelConfig, setModelConfig] = useState<ModelConfig | undefined>();
-  const [mcpStatus, setMCPStatus] = useState<MCPStatusResponse | undefined>();
+  const stages = usePlatformStore((state) => state.stages);
+  const runs = usePlatformStore((state) => state.runs);
+  const events = usePlatformStore((state) => state.events);
+  const selectedStageId = usePlatformStore((state) => state.selectedStageId);
+  const runningStageId = usePlatformStore((state) => state.runningStageId);
+  const error = usePlatformStore((state) => state.error);
+  const activeSystem = usePlatformStore((state) => state.activeSystem);
+  const modelConfig = usePlatformStore((state) => state.modelConfig);
+  const mcpStatus = usePlatformStore((state) => state.mcpStatus);
+  const discoveryProgress = usePlatformStore((state) => state.discoveryProgress);
+  const discoveryArtifacts = usePlatformStore((state) => state.discoveryArtifacts);
+  const loadData = usePlatformStore((state) => state.loadData);
+  const runStage = usePlatformStore((state) => state.runStage);
+  const setSelectedStageId = usePlatformStore((state) => state.setSelectedStageId);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const selectedStage = useMemo(
     () => stages.find((stage) => stage.id === selectedStageId) ?? stages[0],
     [selectedStageId, stages]
   );
   const latestRun = runs[0];
-
-  const loadData = useCallback(async () => {
-    setError(undefined);
-    const [stageResponse, runResponse, systemResponse, modelResponse, mcpResponse] = await Promise.all([
-      fetchStages(),
-      fetchRuns(),
-      fetchActiveSystem(),
-      fetchModelConfig(),
-      fetchMCPStatus()
-    ]);
-    setStages(stageResponse.stages);
-    setRuns(runResponse.runs);
-    setActiveSystem(systemResponse.system);
-    setModelConfig(modelResponse);
-    setMCPStatus(mcpResponse);
-    if (!selectedStageId && stageResponse.stages[0]) {
-      setSelectedStageId(stageResponse.stages[0].id);
-    }
-
-    const newestRun = runResponse.runs[0];
-    if (newestRun) {
-      const logResponse = await fetchRunLogs(newestRun.runId);
-      setEvents(logResponse.events);
-    } else {
-      setEvents([]);
-    }
-  }, [selectedStageId]);
-
-  useEffect(() => {
-    loadData().catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : "Could not load dashboard data");
-    });
-  }, [loadData]);
-
-  const handleRun = async (stageId: string) => {
-    setError(undefined);
-    setRunningStageId(stageId);
-    try {
-      const response = await runStage(stageId);
-      const logResponse = await fetchRunLogs(response.runId);
-      setEvents(logResponse.events);
-      await loadData();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Stage run failed");
-    } finally {
-      setRunningStageId(undefined);
-    }
-  };
+  const latestDiscoveryRun = useMemo(
+    () => runs.find((run) => run.entryStage === "discover-app"),
+    [runs]
+  );
 
   const completedCount = stages.filter((stage) => stage.status === "completed").length;
   const readyCount = stages.filter((stage) => stage.status === "ready").length;
@@ -88,13 +45,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <TopBar
-        onRefresh={() => {
-          loadData().catch((err: unknown) => {
-            setError(err instanceof Error ? err.message : "Refresh failed");
-          });
-        }}
-      />
+      <TopBar onRefresh={() => void loadData()} />
 
       {error ? <ErrorPanel message={error} /> : null}
 
@@ -119,6 +70,12 @@ export function DashboardPage() {
         </div>
       </section>
 
+      <DiscoveryProgressPanel
+        run={latestDiscoveryRun}
+        progress={discoveryProgress}
+        artifacts={discoveryArtifacts}
+      />
+
       <div className="dashboard-grid">
         <section className="stage-list" aria-label="Stages">
           {stages.map((stage) => (
@@ -128,7 +85,7 @@ export function DashboardPage() {
               selected={stage.id === selectedStage?.id}
               running={runningStageId === stage.id}
               onSelect={() => setSelectedStageId(stage.id)}
-              onRun={() => handleRun(stage.id)}
+              onRun={() => void runStage(stage.id)}
             />
           ))}
         </section>
@@ -137,7 +94,7 @@ export function DashboardPage() {
           <StageDetailPanel
             stage={selectedStage}
             running={runningStageId === selectedStage?.id}
-            onRun={() => selectedStage && handleRun(selectedStage.id)}
+            onRun={() => selectedStage && void runStage(selectedStage.id)}
           />
           <LogViewer latestRun={latestRun} events={events} />
         </div>

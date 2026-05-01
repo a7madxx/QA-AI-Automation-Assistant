@@ -8,8 +8,10 @@ import {
   TerminalSquare
 } from "lucide-react";
 
+import { usePlatformStore, type PlatformPage } from "../../state/platformStore";
+
 const navItems = [
-  { label: "Dashboard", icon: Gauge, active: true },
+  { label: "Dashboard", icon: Gauge },
   { label: "Models", icon: SlidersHorizontal },
   { label: "MCP", icon: TerminalSquare },
   { label: "Artifacts", icon: FileJson },
@@ -19,6 +21,9 @@ const navItems = [
 ];
 
 export function Sidebar() {
+  const currentPage = usePlatformStore((state) => state.currentPage);
+  const setCurrentPage = usePlatformStore((state) => state.setCurrentPage);
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -32,11 +37,13 @@ export function Sidebar() {
       <nav className="nav-list" aria-label="Main">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const active = item.label === currentPage;
           return (
             <button
               key={item.label}
-              className={item.active ? "nav-item active" : "nav-item"}
+              className={active ? "nav-item active" : "nav-item"}
               type="button"
+              onClick={() => setCurrentPage(item.label as PlatformPage)}
               title={item.label}
             >
               <Icon size={17} aria-hidden="true" />
@@ -48,4 +55,3 @@ export function Sidebar() {
     </aside>
   );
 }
-

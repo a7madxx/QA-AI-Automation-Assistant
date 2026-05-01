@@ -9,7 +9,6 @@ The default client starts Playwright MCP over stdio:
   "command": "npx",
   "args": [
     "@playwright/mcp@0.0.72",
-    "--headless",
     "--config",
     "config/playwright-mcp.config.json"
   ]
@@ -17,6 +16,7 @@ The default client starts Playwright MCP over stdio:
 ```
 
 Browser/runtime behavior is configured in `config/playwright-mcp.config.json`.
+The local setup is intentionally headed so the browser is visible during discovery.
 
 Useful local endpoints:
 
@@ -37,4 +37,3 @@ runs/<system-id>/<run-id>/artifacts/integration/mcp.connection.status.json
 ```
 
 Secrets are not passed to the MCP subprocess during the health check.
-

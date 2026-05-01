@@ -123,18 +123,18 @@ class PlatformServices:
         latest: dict[str, tuple[StageStatus, str, str]] = {}
         for run_status in self._iter_run_statuses():
             stages = run_status.get("stages", [])
-            if not stages:
-                continue
-            stage = stages[0]
-            stage_id = stage.get("stageId")
-            status = stage.get("status")
-            completed_at = stage.get("completedAt") or stage.get("startedAt") or ""
             run_id = run_status.get("runId")
-            if not stage_id or not status or not run_id:
+            if not run_id:
                 continue
-            current = latest.get(stage_id)
-            if current is None or completed_at >= current[2]:
-                latest[stage_id] = (StageStatus(status), run_id, completed_at)
+            for stage in stages:
+                stage_id = stage.get("stageId")
+                status = stage.get("status")
+                completed_at = stage.get("completedAt") or stage.get("startedAt") or ""
+                if not stage_id or not status:
+                    continue
+                current = latest.get(stage_id)
+                if current is None or completed_at >= current[2]:
+                    latest[stage_id] = (StageStatus(status), run_id, completed_at)
         return {stage_id: (status, run_id) for stage_id, (status, run_id, _) in latest.items()}
 
     def list_runs(self) -> list[RunSummary]:
@@ -209,5 +209,29 @@ class PlatformServices:
             raise ValueError("Run path escapes runs directory")
         return run_dir
 
+_services: PlatformServices | None = None
 
-services = PlatformServices()
+
+def get_services() -> PlatformServices:
+    """Lazy accessor for the platform services singleton.
+
+    Defers initialization until first access so that a malformed config
+    file or unavailable filesystem does not crash the entire import chain.
+    """
+    global _services
+    if _services is None:
+        _services = PlatformServices()
+    return _services
+
+
+# Backward-compatible alias used by route modules.
+# Property-style access is not possible at module level, so we use a
+# lightweight proxy whose attribute accesses delegate to get_services().
+class _ServicesProxy:
+    """Transparent proxy that lazily initializes PlatformServices."""
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(get_services(), name)
+
+
+services: Any = _ServicesProxy()

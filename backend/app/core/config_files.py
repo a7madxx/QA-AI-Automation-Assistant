@@ -18,3 +18,10 @@ def read_model(path: Path, model_type: type[ModelT], fallback: dict) -> ModelT:
         payload = json.load(file)
     return model_type.model_validate(payload)
 
+
+def write_model(path: Path, model: BaseModel) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as file:
+        json.dump(model.model_dump(), file, indent=2, ensure_ascii=False)
+        file.write("\n")
+    return path

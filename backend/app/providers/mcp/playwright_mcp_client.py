@@ -5,12 +5,15 @@ import os
 import shutil
 import time
 from pathlib import Path
+from typing import Awaitable, Callable, TypeVar
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from app.providers.mcp.base import MCPClient
 from app.schemas.mcp import MCPClientConfig, MCPTestResponse
+
+SessionResultT = TypeVar("SessionResultT")
 
 
 class PlaywrightMCPClient(MCPClient):
@@ -29,7 +32,7 @@ class PlaywrightMCPClient(MCPClient):
                     command=resolved_command,
                     args=self.config.args,
                     cwd=str(cwd),
-                    env=self._sanitized_env(),
+                    env=self.sanitized_env(),
                 )
                 async with stdio_client(params) as (read, write):
                     async with ClientSession(read, write) as session:
@@ -78,8 +81,31 @@ class PlaywrightMCPClient(MCPClient):
             error=f"{exc.__class__.__name__}: {exc}",
         )
 
-    def _sanitized_env(self) -> dict[str, str]:
-        allowed = [
+    async def run_with_session(
+        self,
+        callback: Callable[[ClientSession], Awaitable[SessionResultT]],
+    ) -> SessionResultT:
+        """Run a callback within a Playwright MCP session.
+
+        Uses discoveryTimeoutMs (default 10 min) instead of the health-check
+        timeoutMs (default 45 s), because discovery sessions can take minutes.
+        """
+        resolved_command = shutil.which(self.config.command) or self.config.command
+        cwd = (self.project_root / self.config.cwd).resolve()
+        params = StdioServerParameters(
+            command=resolved_command,
+            args=self.config.args,
+            cwd=str(cwd),
+            env=self.sanitized_env(),
+        )
+        async with asyncio.timeout(self.config.discoveryTimeoutMs / 1000):
+            async with stdio_client(params) as (read, write):
+                async with ClientSession(read, write) as session:
+                    await session.initialize()
+                    return await callback(session)
+
+    def sanitized_env(self) -> dict[str, str]:
+        allowed_keys = [
             "PATH",
             "PATHEXT",
             "SYSTEMROOT",
@@ -92,7 +118,18 @@ class PlaywrightMCPClient(MCPClient):
             "HOME",
             "PROGRAMFILES",
             "PROGRAMFILES(X86)",
+            "NODE_ENV",
+            "NODE_OPTIONS",
+            "NODE_PATH",
         ]
-        env = {key: value for key in allowed if (value := os.environ.get(key))}
-        env["PLAYWRIGHT_MCP_HEADLESS"] = "1"
+        allowed_prefixes = ("NPM_", "PLAYWRIGHT_")
+        env = {key: value for key in allowed_keys if (value := os.environ.get(key))}
+        env.update(
+            {
+                key: value
+                for key, value in os.environ.items()
+                if key.upper().startswith(allowed_prefixes)
+            }
+        )
+        env["PLAYWRIGHT_MCP_HEADLESS"] = "0"
         return env

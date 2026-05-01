@@ -18,6 +18,12 @@ export type RunEvent = {
   metadata: Record<string, unknown>;
 };
 
+export type ArtifactSummary = {
+  path: string;
+  sizeBytes: number;
+  modifiedAt: number;
+};
+
 export type RunListResponse = {
   runs: RunSummary[];
 };
@@ -27,3 +33,7 @@ export type RunLogsResponse = {
   events: RunEvent[];
 };
 
+export type RunDetailResponse = {
+  run: Record<string, unknown>;
+  artifacts: ArtifactSummary[];
+};

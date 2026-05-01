@@ -10,6 +10,23 @@ export type MCPStatusResponse = {
   message: string;
 };
 
+export type MCPClientConfig = {
+  id: string;
+  displayName: string;
+  transport: string;
+  command: string;
+  args: string[];
+  cwd: string;
+  timeoutMs: number;
+  enabled: boolean;
+};
+
+export type MCPConfig = {
+  schemaVersion: string;
+  activeClientId: string;
+  clients: MCPClientConfig[];
+};
+
 export type MCPTestResponse = {
   configured: boolean;
   connected: boolean;
@@ -22,4 +39,3 @@ export type MCPTestResponse = {
   message: string;
   error?: string | null;
 };
-

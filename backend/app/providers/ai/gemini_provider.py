@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+import re
 from typing import Any
 
 import httpx
@@ -58,9 +60,7 @@ class GeminiProvider(AIProvider):
             max_tokens=max_tokens,
         )
         try:
-            import json
-
-            return json.loads(response_text)
+            return json.loads(_strip_markdown_json(response_text))
         except Exception:
             return {"rawText": response_text}
 
@@ -114,3 +114,11 @@ class GeminiProvider(AIProvider):
         if not api_key:
             raise RuntimeError(f"{self.api_key_env} is not configured")
         return api_key
+
+
+def _strip_markdown_json(response_text: str) -> str:
+    stripped = response_text.strip()
+    fenced = re.search(r"```(?:json)?\s*(?P<body>.*?)\s*```", stripped, re.DOTALL | re.IGNORECASE)
+    if fenced:
+        return fenced.group("body").strip()
+    return stripped

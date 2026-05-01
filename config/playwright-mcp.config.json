@@ -6,6 +6,11 @@
   "snapshot": {
     "mode": "full"
   },
+  "capabilities": [
+    "core",
+    "network",
+    "storage"
+  ],
   "imageResponses": "omit",
   "outputDir": "runs/mcp-output",
   "outputMode": "file",

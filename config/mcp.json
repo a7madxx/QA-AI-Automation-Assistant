@@ -9,7 +9,6 @@
       "command": "npx",
       "args": [
         "@playwright/mcp@0.0.72",
-        "--headless",
         "--config",
         "config/playwright-mcp.config.json"
       ],

@@ -16,6 +16,13 @@ export function StageCard({
   onSelect: () => void;
   onRun: () => void;
 }) {
+  const blocked = stage.status === "blocked";
+  const skipped = stage.status === "skipped";
+  const canRun = stage.enabled && !running && !blocked && !skipped;
+  const runTitle = blocked
+    ? `Blocked by dependencies: ${stage.dependsOn.join(", ")}`
+    : `Run ${stage.name}`;
+
   return (
     <article className={selected ? "stage-card selected" : "stage-card"}>
       <button className="stage-select" type="button" onClick={onSelect}>
@@ -34,8 +41,8 @@ export function StageCard({
         className="run-button"
         type="button"
         onClick={onRun}
-        disabled={running || !stage.enabled}
-        title={`Run ${stage.name}`}
+        disabled={!canRun}
+        title={runTitle}
       >
         <Play size={15} aria-hidden="true" />
         <span>{running ? "Running" : stage.actions[0]?.label ?? "Run"}</span>
@@ -43,4 +50,3 @@ export function StageCard({
     </article>
   );
 }
-

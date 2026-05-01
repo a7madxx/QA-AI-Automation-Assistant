@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     routes_artifacts,
+    routes_discovery,
     routes_mcp,
     routes_models,
     routes_runs,
@@ -29,6 +30,7 @@ app.include_router(routes_models.router, prefix="/api/models")
 app.include_router(routes_mcp.router, prefix="/api/mcp")
 app.include_router(routes_artifacts.router, prefix="/api/artifacts")
 app.include_router(routes_systems.router, prefix="/api/systems")
+app.include_router(routes_discovery.router, prefix="/api/discovery")
 
 
 @app.get("/api/health")

@@ -5,6 +5,7 @@ import os
 from fastapi import APIRouter
 import httpx
 
+from app.core.config_files import write_model
 from app.schemas.model import ModelConfig, ProviderTestResponse
 from app.providers.ai.gemini_provider import GeminiProvider
 from app.services.platform import services
@@ -15,6 +16,13 @@ router = APIRouter(tags=["models"])
 @router.get("/config", response_model=ModelConfig)
 async def get_model_config() -> ModelConfig:
     return services.model_config
+
+
+@router.put("/config", response_model=ModelConfig)
+async def update_model_config(config: ModelConfig) -> ModelConfig:
+    write_model(services.settings.model_profiles_config_path, config)
+    services.model_config = config
+    return config
 
 
 @router.post("/providers/{provider_id}/test", response_model=ProviderTestResponse)

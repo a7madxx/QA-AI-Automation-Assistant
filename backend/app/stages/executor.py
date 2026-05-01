@@ -13,8 +13,10 @@ from app.schemas.run import StageRunRequest, StageRunResponse
 from app.schemas.stage import StageStatus
 from app.stages.registry import StageRegistry
 from app.workers.base import BaseWorker
+from app.workers.configure_models import ConfigureModelsWorker
 from app.workers.connect_playwright_mcp import ConnectPlaywrightMCPWorker
 from app.workers.fake import FakeStageWorker
+from app.workers.runtime_discovery import RuntimeDiscoveryWorker
 
 
 class StageExecutor:
@@ -32,6 +34,7 @@ class StageExecutor:
             raise ValueError(f"Stage is disabled: {stage_id}")
 
         run_root = self._run_root_for_request(request)
+        self._enforce_dependencies(stage_id, stage.dependsOn, run_root)
         run_id = generate_run_id(self.settings.runs_dir)
         run_dir = run_root / run_id
         artifact_dir = run_dir / "artifacts"
@@ -121,9 +124,43 @@ class StageExecutor:
             )
 
     def _worker_for(self, stage_id: str, stage) -> BaseWorker:
+        if stage_id == "configure-models":
+            return ConfigureModelsWorker()
         if stage_id == "connect-playwright-mcp":
             return ConnectPlaywrightMCPWorker(self.settings)
+        if stage_id == "discover-app":
+            return RuntimeDiscoveryWorker(self.settings)
         return FakeStageWorker(stage)
+
+    def _enforce_dependencies(
+        self,
+        stage_id: str,
+        dependencies: list[str],
+        run_root: Path,
+    ) -> None:
+        if not dependencies:
+            return
+
+        completed = self._completed_stage_ids(run_root)
+        missing = [dependency for dependency in dependencies if dependency not in completed]
+        if missing:
+            joined = ", ".join(missing)
+            raise ValueError(
+                f"Stage '{stage_id}' is blocked. Complete required dependencies first: {joined}"
+            )
+
+    def _completed_stage_ids(self, run_root: Path) -> set[str]:
+        completed: set[str] = set()
+        for status_file in sorted(run_root.rglob("run.status.json")):
+            status = read_run_status(status_file.parent)
+            if status is None:
+                continue
+            for stage_status in status.get("stages", []):
+                if stage_status.get("status") == StageStatus.completed.value:
+                    stage_id = stage_status.get("stageId")
+                    if stage_id:
+                        completed.add(stage_id)
+        return completed
 
     def _run_root_for_request(self, request: StageRunRequest) -> Path:
         runs_path = request.options.get("targetSystem", {}).get("runsPath")
@@ -170,27 +207,45 @@ class StageExecutor:
         error: str | None = None,
         target_system_id: str | None = None,
     ) -> None:
-        store.write_json(
-            "run.status.json",
-            {
-                "schemaVersion": "1.0.0",
-                "artifactType": "run-status",
-                "runId": run_id,
-                "status": status.value,
-                "targetSystemId": target_system_id,
-                "startedAt": started_at,
-                "completedAt": completed_at,
-                "stages": [
-                    {
-                        "stageId": stage_id,
-                        "status": status.value,
-                        "startedAt": started_at,
-                        "completedAt": completed_at,
-                        "error": error,
-                    }
-                ],
-            },
-        )
+        new_stage_entry = {
+            "stageId": stage_id,
+            "status": status.value,
+            "startedAt": started_at,
+            "completedAt": completed_at,
+            "error": error,
+        }
+
+        # Merge with existing status to preserve prior stage entries
+        existing: dict[str, Any] | None = None
+        if store.exists("run.status.json"):
+            try:
+                existing = store.read_json("run.status.json")
+            except Exception:
+                existing = None
+
+        if existing is not None:
+            stages = existing.get("stages", [])
+            # Replace existing entry for this stageId, or append
+            merged = [s for s in stages if s.get("stageId") != stage_id]
+            merged.append(new_stage_entry)
+            existing["status"] = status.value
+            existing["completedAt"] = completed_at
+            existing["stages"] = merged
+            store.write_json("run.status.json", existing)
+        else:
+            store.write_json(
+                "run.status.json",
+                {
+                    "schemaVersion": "1.0.0",
+                    "artifactType": "run-status",
+                    "runId": run_id,
+                    "status": status.value,
+                    "targetSystemId": target_system_id,
+                    "startedAt": started_at,
+                    "completedAt": completed_at,
+                    "stages": [new_stage_entry],
+                },
+            )
 
 
 def read_run_status(path: Path) -> dict[str, Any] | None:

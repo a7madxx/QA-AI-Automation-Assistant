@@ -32,6 +32,13 @@ export function StageDetailPanel({
     return <section className="detail-panel empty-panel">Select a stage</section>;
   }
 
+  const blocked = stage.status === "blocked";
+  const skipped = stage.status === "skipped";
+  const canRun = stage.enabled && !running && !blocked && !skipped;
+  const runTitle = blocked
+    ? `Blocked by dependencies: ${stage.dependsOn.join(", ")}`
+    : `Run ${stage.name}`;
+
   return (
     <section className="detail-panel">
       <div className="detail-header">
@@ -48,8 +55,8 @@ export function StageDetailPanel({
         className="primary-action"
         type="button"
         onClick={onRun}
-        disabled={running || !stage.enabled}
-        title={`Run ${stage.name}`}
+        disabled={!canRun}
+        title={runTitle}
       >
         <Play size={16} aria-hidden="true" />
         <span>{running ? "Running" : stage.actions[0]?.label ?? "Run Stage"}</span>
@@ -81,4 +88,3 @@ export function StageDetailPanel({
     </section>
   );
 }
-

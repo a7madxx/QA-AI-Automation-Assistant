@@ -7,14 +7,16 @@ Current implementation target:
 - Python FastAPI backend/orchestrator
 - Dynamic stage registry
 - Artifact-backed run folders
-- Fake worker execution for v0.1/v0.2
+- Fake worker execution for scaffold-only stages
+- Model provider registry with a fake smoke call and `logs/model.calls.jsonl`
+- Playwright MCP connection health check
+- Runtime discovery MVP through Playwright MCP
 - React stage dashboard shell
 - Multi-system target registry
 
 Not implemented yet:
 
-- Playwright MCP connection
-- Runtime discovery
+- App-map/component/locator builders after raw discovery
 - Real model provider calls
 - TypeScript framework generation
 - English/Arabic test generation

@@ -1,11 +1,19 @@
 import { RefreshCcw, ServerCog } from "lucide-react";
 
-export function TopBar({ onRefresh }: { onRefresh: () => void }) {
+export function TopBar({
+  title = "Stage Dashboard",
+  subtitle = "Local scaffold - stage registry - artifact-backed runs",
+  onRefresh
+}: {
+  title?: string;
+  subtitle?: string;
+  onRefresh: () => void;
+}) {
   return (
     <header className="topbar">
       <div>
-        <h1>Stage Dashboard</h1>
-        <p>Local scaffold · fake workers · artifact-backed runs</p>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
       </div>
       <div className="topbar-actions">
         <div className="connection-chip" title="Backend API">
@@ -20,4 +28,3 @@ export function TopBar({ onRefresh }: { onRefresh: () => void }) {
     </header>
   );
 }
-

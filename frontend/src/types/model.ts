@@ -14,3 +14,8 @@ export type ModelConfig = {
   activeProfiles: Record<string, ModelProfile>;
 };
 
+export type ProviderTestResponse = {
+  providerId: string;
+  status: string;
+  message: string;
+};
